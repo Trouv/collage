@@ -17,3 +17,5 @@ mod camera;
 mod switch_gamepads;
 
 mod platformer_shadow;
+
+mod wind;

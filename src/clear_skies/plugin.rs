@@ -12,6 +12,7 @@ use crate::clear_skies::transition::{
     proceed_to_paint_skies,
     spawn_scene,
 };
+use crate::clear_skies::wind::wind_plugin;
 
 /// Plugin for the Clear Skies game.
 #[derive(Debug, Default, Copy, Clone, PartialEq, Eq)]
@@ -24,6 +25,7 @@ impl Plugin for ClearSkiesPlugin {
             PlaySkiesPlugin,
             ClearSkiesCameraPlugin,
             PlatformerShadowPlugin,
+            wind_plugin,
         ))
         .add_sub_state::<ClearSkiesState>()
         .add_loading_state(
