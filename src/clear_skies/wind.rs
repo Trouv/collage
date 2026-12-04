@@ -1,9 +1,10 @@
 use bevy::prelude::*;
-use bevy_pipe_affect::prelude::*;
 use bevy_skein::SkeinAppExt;
 
 pub fn wind_plugin(app: &mut App) {
-    app.insert_skein_preset("Branch", BlowsInTheWind::BRANCH);
+    app.insert_skein_preset("Branch", BlowsInTheWind::BRANCH)
+        .insert_skein_preset("Trunk", BlowsInTheWind::TRUNK)
+        .insert_skein_preset("Grass", BlowsInTheWind::GRASS);
 }
 
 #[derive(Copy, Clone, PartialEq, Default, Debug, Reflect, Component)]
