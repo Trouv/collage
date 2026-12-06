@@ -1628,7 +1628,7 @@ dependencies = [
 [[package]]
 name = "bevy_pipe_affect"
 version = "0.5.0"
-source = "git+https://github.com/Trouv/bevy_pipe_affect?branch=feat%2Fsystem-0.20#058d1f5ec6b0439d505b6b0f09d29259675cd5aa"
+source = "git+https://github.com/Trouv/bevy_pipe_affect?branch=feat%2Fsystem-0.20#1b7e2072ba66cd2cf601e14a74da32dcf1379577"
 dependencies = [
  "bevy",
  "bevy_pipe_affect_derive",
@@ -1640,7 +1640,7 @@ dependencies = [
 [[package]]
 name = "bevy_pipe_affect_derive"
 version = "0.5.0"
-source = "git+https://github.com/Trouv/bevy_pipe_affect?branch=feat%2Fsystem-0.20#058d1f5ec6b0439d505b6b0f09d29259675cd5aa"
+source = "git+https://github.com/Trouv/bevy_pipe_affect?branch=feat%2Fsystem-0.20#1b7e2072ba66cd2cf601e14a74da32dcf1379577"
 dependencies = [
  "proc-macro2",
  "quote",
