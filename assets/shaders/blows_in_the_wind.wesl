@@ -11,10 +11,10 @@ struct WindStatus {
     force: vec2,
 }
 
-@group(constants::MATERIAL_BIND_GROUP) @binding(0) var<storage, read> wind_status: WindStatus;
-@group(constants::MATERIAL_BIND_GROUP) @binding(1) var wind_noise_texture: texture_2d<f32>;
-@group(constants::MATERIAL_BIND_GROUP) @binding(2) var wind_noise_sampler: sampler;
-@group(constants::MATERIAL_BIND_GROUP) @binding(3) var flexibility: f32;
+@group(constants::MATERIAL_BIND_GROUP) @binding(100) var<storage, read> wind_status: WindStatus;
+@group(constants::MATERIAL_BIND_GROUP) @binding(101) var wind_noise_texture: texture_2d<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(102) var wind_noise_sampler: sampler;
+@group(constants::MATERIAL_BIND_GROUP) @binding(103) var flexibility: f32;
 
 @vertex
 fn vertex(in: Vertex) -> VertexOutput {

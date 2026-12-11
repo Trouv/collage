@@ -1,6 +1,7 @@
 use std::marker::PhantomData;
 
 use bevy::asset::uuid::uuid;
+use bevy::pbr::{ExtendedMaterial, MaterialExtension};
 use bevy::prelude::*;
 use bevy::render::render_resource::{AsBindGroup, ShaderType};
 use bevy::render::storage::ShaderBuffer;
@@ -51,19 +52,22 @@ impl BlowsInTheWind {
 const WIND_STATUS_BUFFER_HANDLE: Handle<ShaderBuffer> =
     Handle::Uuid(uuid!("819d9d05-93c8-454d-a5cc-1f1ac8d152c4"), PhantomData);
 
+pub type BlowsInTheWindMaterial = ExtendedMaterial<StandardMaterial, BlowsInTheWindExtension>;
+
 #[derive(Clone, PartialEq, Debug, AsBindGroup, Asset, TypePath)]
-pub struct BlowsInTheWindMaterial {
-    #[storage(0, read_only)]
+pub struct BlowsInTheWindExtension {
+    #[storage(100, read_only)]
     wind_status: Handle<ShaderBuffer>,
-    #[texture(1)]
-    #[sampler(2)]
+    #[texture(101)]
+    #[sampler(102)]
     wind_noise_texture: Handle<Image>,
+    #[uniform(103)]
     flexibility: f32,
 }
 
 const BLOWS_IN_THE_WIND_SHADER_PATH: &str = "shaders/blows_in_the_wind.wesl";
 
-impl Material for BlowsInTheWindMaterial {
+impl MaterialExtension for BlowsInTheWindExtension {
     fn vertex_shader() -> ShaderRef {
         BLOWS_IN_THE_WIND_SHADER_PATH.into()
     }
@@ -77,33 +81,41 @@ pub struct WindAssetCollection {
 
 fn apply_blows_in_the_wind_material(
     blows_in_the_wind_query: Query<
-        (Entity, &BlowsInTheWind),
-        (
-            With<BlowsInTheWind>,
-            Without<MeshMaterial3d<BlowsInTheWindMaterial>>,
-        ),
+        (Entity, &BlowsInTheWind, &MeshMaterial3d<StandardMaterial>),
+        (With<BlowsInTheWind>, With<MeshMaterial3d<StandardMaterial>>),
     >,
     assets: Res<WindAssetCollection>,
+    materials: Res<Assets<StandardMaterial>>,
 ) -> Vec<
     AssetAddAnd<
         BlowsInTheWindMaterial,
-        EntityCommandInsert<MeshMaterial3d<BlowsInTheWindMaterial>>,
+        (
+            EntityCommandRemove<MeshMaterial3d<StandardMaterial>>,
+            EntityCommandInsert<MeshMaterial3d<BlowsInTheWindMaterial>>,
+        ),
     >,
 > {
     blows_in_the_wind_query
         .iter()
-        .map(|(entity, blows_in_the_wind)| {
-            let material = BlowsInTheWindMaterial {
+        .flat_map(|(entity, blows_in_the_wind, base_material)| {
+            println!("material added");
+
+            let base = materials.get(base_material)?.clone();
+
+            let extension = BlowsInTheWindExtension {
                 wind_status: WIND_STATUS_BUFFER_HANDLE,
                 wind_noise_texture: assets.wind_noise_texture.clone(),
                 flexibility: blows_in_the_wind.flexibility,
             };
 
-            println!("material added");
+            let material = ExtendedMaterial { base, extension };
 
-            asset_add_and(material, move |handle| {
-                entity_command_insert(entity, MeshMaterial3d(handle))
-            })
+            Some(asset_add_and(material, move |handle| {
+                (
+                    entity_command_remove(entity),
+                    entity_command_insert(entity, MeshMaterial3d(handle)),
+                )
+            }))
         })
         .collect()
 }
