@@ -12,7 +12,7 @@ use crate::clear_skies::transition::{
     proceed_to_paint_skies,
     spawn_scene,
 };
-use crate::clear_skies::wind::wind_plugin;
+use crate::clear_skies::wind::{WindAssetCollection, wind_plugin};
 
 /// Plugin for the Clear Skies game.
 #[derive(Debug, Default, Copy, Clone, PartialEq, Eq)]
@@ -31,7 +31,8 @@ impl Plugin for ClearSkiesPlugin {
         .add_loading_state(
             LoadingState::new(ClearSkiesState::Loading)
                 .continue_to_state(ClearSkiesState::Setup)
-                .load_collection::<ClearSkiesAssetCollection>(),
+                .load_collection::<ClearSkiesAssetCollection>()
+                .load_collection::<WindAssetCollection>(),
         )
         .add_systems(OnEnter(ClearSkiesState::Setup), spawn_scene.pipe(affect))
         .add_systems(
