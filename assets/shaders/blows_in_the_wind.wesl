@@ -64,16 +64,22 @@ fn sway_position(position: vec3f, flexibility: f32, wind_force: vec2f, wind_nois
     return rotate_percentage_towards(position, vec3f(wind_force.x, 0.0, wind_force.y), percentage);
 }
 
+
+fn modulus_vec2f(a: vec2f, b: vec2f) -> vec2f {
+    return a - (b * floor(a / b));
+}
+
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<storage, read> wind_status: WindStatus;
 @group(constants::MATERIAL_BIND_GROUP) @binding(101) var wind_noise_texture: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(102) var<uniform> flexibility: f32;
+
 
 @vertex
 fn vertex(in: Vertex) -> VertexOutput {
     /* sway position */
     var noise_sample_position = sample_point_with_delay(in.position, wind_status);
     var texture_dimensions = textureDimensions(wind_noise_texture, 0);
-    var noise_sample_point = vec2i(i32(noise_sample_position.x) % i32(texture_dimensions.x), i32(noise_sample_position.y) % i32(texture_dimensions.y));
+    var noise_sample_point = vec2i(modulus_vec2f(noise_sample_position, vec2f(texture_dimensions)));
     var wind_noise = textureLoad(wind_noise_texture, noise_sample_point, 0);
     var swayed_position = sway_position(in.position, flexibility, wind_status.force, wind_noise.x);
 
