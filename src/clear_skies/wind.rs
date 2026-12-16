@@ -26,7 +26,12 @@ pub fn wind_plugin(app: &mut App) {
         .add_systems(
             Update,
             (
-                (wind_behavior.pipe(affect), write_wind_status.pipe(affect)).chain(),
+                (
+                    wind_behavior.pipe(affect),
+                    wind_position.pipe(affect),
+                    write_wind_status.pipe(affect),
+                )
+                    .chain(),
                 apply_blows_in_the_wind_material.pipe(affect),
             )
                 .run_if(
@@ -59,9 +64,8 @@ pub struct BlowsInTheWindExtension {
     #[storage(100, read_only)]
     wind_status: Handle<ShaderBuffer>,
     #[texture(101)]
-    #[sampler(102)]
     wind_noise_texture: Handle<Image>,
-    #[uniform(103)]
+    #[uniform(102)]
     flexibility: f32,
 }
 
@@ -135,7 +139,24 @@ struct Wind {
 }
 
 fn wind_behavior() -> QueryMap<&'static Wind, ComponentSet<Wind>> {
-    query_map(|_: &Wind| component_set(Wind { force: Vec2::X }))
+    query_map(|_: &Wind| {
+        component_set(Wind {
+            force: Vec2::new(50.0, 10.0),
+        })
+    })
+}
+
+fn wind_position(
+    time: Res<Time>,
+    wind_query: Single<(Entity, &Wind, &Transform)>,
+) -> QueryEntityAffect<ComponentSet<Transform>> {
+    let delta_secs = time.delta_secs();
+    let (wind_entity, wind, transform) = *wind_query;
+    let wind_force = Vec3::new(wind.force.x, 0.0, wind.force.y);
+    query_entity_affect(
+        wind_entity,
+        component_set(transform.with_translation(transform.translation + wind_force * delta_secs)),
+    )
 }
 
 fn write_wind_status(wind: Single<(&Wind, &Transform)>) -> AssetInsert<ShaderBuffer> {
