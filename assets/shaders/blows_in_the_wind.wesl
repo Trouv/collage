@@ -25,7 +25,7 @@ fn sample_point_with_delay(local_position: vec3f, wind_status: WindStatus) -> ve
 
 // The further away a vertex is from its local origin, the more it is affected by wind
 fn length_sway(local_position: vec3f) -> f32 {
-    return length(local_position) * 0.5;
+    return length(local_position) * 1.0;
 }
 
 const eye3 = mat3x3f(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0);
