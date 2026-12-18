@@ -102,8 +102,6 @@ fn apply_blows_in_the_wind_material(
     blows_in_the_wind_query
         .iter()
         .flat_map(|(entity, blows_in_the_wind, base_material)| {
-            println!("material added");
-
             let base = materials.get(base_material)?.clone();
 
             let extension = BlowsInTheWindExtension {
