@@ -28,6 +28,7 @@ fn length_sway(local_position: vec3f) -> f32 {
     return length(local_position) * 1.0;
 }
 
+
 const eye3 = mat3x3f(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0);
 
 fn skew(v: vec3f) -> mat3x3f {
@@ -59,7 +60,7 @@ fn rotate_percentage_towards(a: vec3f, b: vec3f, p: f32) -> vec3f {
 }
 
 fn sway_position(position: vec3f, flexibility: f32, wind_force: vec2f, wind_noise: f32) -> vec3f {
-    var percentage = flexibility * length(wind_force)/100.0 * wind_noise * length_sway(position);
+    var percentage = flexibility * length(wind_force)/50.0 * wind_noise * length_sway(position);
 
     return rotate_percentage_towards(position, vec3f(wind_force.x, 0.0, wind_force.y), percentage);
 }
